@@ -1,0 +1,86 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Chess } from 'chess.js'
+import { chooseAiMove } from '../utils/ai'
+import { capturedPieces, getGameStatus, resultLabel } from '../utils/chessUtils'
+
+const SETTINGS_KEY = 'checkmate-studio-settings'
+const HISTORY_KEY = 'checkmate-studio-history'
+const defaultSettings = { mode: 'pvp', difficulty: 'medium', minutes: 10, sound: true }
+
+function loadSettings() { try { return { ...defaultSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') } } catch { return defaultSettings } }
+
+export function useChessGame() {
+  const [settings, setSettingsState] = useState(loadSettings)
+  const [fen, setFen] = useState(() => new Chess().fen())
+  const [history, setHistory] = useState([])
+  const [past, setPast] = useState([])
+  const [selected, setSelected] = useState(null)
+  const [promotion, setPromotion] = useState(null)
+  const [clocks, setClocks] = useState({ w: settings.minutes * 60, b: settings.minutes * 60 })
+  const [started, setStarted] = useState(false)
+  const [gameId, setGameId] = useState(0)
+  const audioRef = useRef(null)
+  const chess = useMemo(() => new Chess(fen), [fen])
+  const status = getGameStatus(chess)
+  const gameOver = chess.isGameOver() || clocks.w <= 0 || clocks.b <= 0
+  const captured = capturedPieces(history)
+  const legalMoves = selected ? chess.moves({ square: selected, verbose: true }) : []
+  const isComputerTurn = settings.mode === 'pvc' && chess.turn() === 'b' && !gameOver
+
+  const playSound = useCallback((kind = 'move') => {
+    if (!settings.sound) return
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext
+      const context = audioRef.current || new AudioContext(); audioRef.current = context
+      const oscillator = context.createOscillator(); const gain = context.createGain()
+      oscillator.frequency.value = kind === 'capture' ? 180 : kind === 'check' ? 520 : kind === 'finish' ? 260 : 360
+      gain.gain.setValueAtTime(0.08, context.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.16)
+      oscillator.connect(gain); gain.connect(context.destination); oscillator.start(); oscillator.stop(context.currentTime + 0.16)
+    } catch { /* Audio is optional and can be unavailable in a browser. */ }
+  }, [settings.sound])
+
+  const commit = useCallback((move) => {
+    const next = new Chess(fen)
+    try {
+      const result = next.move(move)
+      setPast((items) => [...items, fen]); setFen(next.fen()); setHistory(next.history({ verbose: true })); setSelected(null); setPromotion(null); setStarted(true)
+      playSound(result.captured ? 'capture' : next.inCheck() ? 'check' : 'move')
+    } catch { setSelected(null); setPromotion(null) }
+  }, [fen, playSound])
+
+  const selectSquare = (square) => {
+    if (gameOver || isComputerTurn) return
+    const piece = chess.get(square)
+    if (!selected) { if (piece && piece.color === chess.turn()) setSelected(square); return }
+    const matching = legalMoves.find((move) => move.to === square)
+    if (matching) {
+      if (matching.promotion) setPromotion({ from: selected, to: square })
+      else commit({ from: selected, to: square })
+    } else if (piece && piece.color === chess.turn()) setSelected(square)
+    else setSelected(null)
+  }
+
+  const restart = useCallback(() => { setFen(new Chess().fen()); setHistory([]); setPast([]); setSelected(null); setPromotion(null); setClocks({ w: settings.minutes * 60, b: settings.minutes * 60 }); setStarted(false); setGameId((v) => v + 1) }, [settings.minutes])
+  const undo = useCallback(() => { if (!past.length || gameOver) return; const previous = past[past.length - 1]; const restored = new Chess(previous); setFen(previous); setHistory(restored.history({ verbose: true })); setPast((items) => items.slice(0, -1)); setSelected(null); setPromotion(null) }, [past, gameOver])
+  const setSettings = (patch) => { const next = { ...settings, ...patch }; setSettingsState(next); localStorage.setItem(SETTINGS_KEY, JSON.stringify(next)); if (patch.minutes && !started) setClocks({ w: patch.minutes * 60, b: patch.minutes * 60 }) }
+
+  useEffect(() => {
+    if (!started || gameOver) return undefined
+    const timer = setInterval(() => setClocks((current) => ({ ...current, [chess.turn()]: Math.max(0, current[chess.turn()] - 1) })), 1000)
+    return () => clearInterval(timer)
+  }, [started, gameOver, chess.turn(), gameId])
+
+  useEffect(() => {
+    if (!isComputerTurn) return undefined
+    const timer = setTimeout(() => { const move = chooseAiMove(fen, settings.difficulty); if (move) commit({ from: move.from, to: move.to, promotion: move.promotion }) }, settings.difficulty === 'hard' ? 500 : 300)
+    return () => clearTimeout(timer)
+  }, [isComputerTurn, fen, settings.difficulty, commit])
+
+  useEffect(() => {
+    if (!gameOver || !started) return
+    const record = { date: new Date().toISOString(), result: resultLabel(chess), pgn: chess.pgn(), mode: settings.mode }
+    try { const previous = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); localStorage.setItem(HISTORY_KEY, JSON.stringify([record, ...previous].slice(0, 20))) } catch { /* Storage is best effort. */ }
+  }, [gameOver, started]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  return { chess, fen, history, selected, legalMoves, promotion, clocks, settings, status, gameOver, captured, selectSquare, commit, restart, undo, setSettings, playSound }
+}
