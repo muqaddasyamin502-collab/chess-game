@@ -242,6 +242,28 @@ button {
     font-weight: 700;
 }
 
+.player-identity {
+    min-width: 0;
+}
+
+.player-note {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #81908b;
+    font-size: 10px;
+    margin: 5px 0 0;
+    max-width: 360px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.player-note svg {
+    flex: 0 0 auto;
+    color: #c6a269;
+}
+
 .timer {
     margin-left: auto;
     color: #a9b1ae;
@@ -688,6 +710,42 @@ button {
     letter-spacing: .08em;
     text-transform: uppercase;
     margin: 18px 0;
+}
+
+.player-setup-heading {
+    color: #c6a269;
+    border-top: 1px solid #344044;
+    padding-top: 18px;
+    margin-top: 23px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .16em;
+}
+
+.settings-drawer input,
+.settings-drawer textarea {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    background: #1d292b;
+    border: 1px solid #394747;
+    color: #e8e6de;
+    padding: 11px;
+    border-radius: 4px;
+    outline: none;
+}
+
+.settings-drawer textarea {
+    min-height: 56px;
+    resize: vertical;
+    line-height: 1.4;
+}
+
+.settings-drawer input:focus,
+.settings-drawer textarea:focus,
+.settings-drawer select:focus {
+    border-color: #c6a269;
+    box-shadow: 0 0 0 3px #c6a2691c;
 }
 
 .settings-drawer select {

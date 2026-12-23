@@ -6,7 +6,12 @@ import { capturedPieces, describeMove, getGameStatus, resultLabel } from '../uti
 const SETTINGS_KEY = 'checkmate-studio-settings'
 const HISTORY_KEY = 'checkmate-studio-history'
 const STATS_KEY = 'checkmate-studio-stats'
-const defaultSettings = { mode: 'pvp', difficulty: 'medium', minutes: 10, sound: true }
+const defaultSettings = {
+  mode: 'pvp', difficulty: 'medium', minutes: 10, sound: true,
+  whiteName: 'White', blackName: 'Black',
+  whiteNote: 'Play with patience and control the center.',
+  blackNote: 'Stay alert and look for the counterplay.',
+}
 const defaultStats = { games: 0, wins: 0, draws: 0 }
 
 function loadSettings() { try { return { ...defaultSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') } } catch { return defaultSettings } }
@@ -97,7 +102,7 @@ export function useChessGame() {
   useEffect(() => {
     if (!gameOver || !started || recordedGameRef.current) return
     recordedGameRef.current = true
-    const record = { date: new Date().toISOString(), result: resultLabel(chess), pgn: chess.pgn(), mode: settings.mode }
+    const record = { date: new Date().toISOString(), result: resultLabel(chess), pgn: chess.pgn(), mode: settings.mode, white: settings.whiteName, black: settings.blackName, notes: { white: settings.whiteNote, black: settings.blackNote } }
     try { const previous = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); localStorage.setItem(HISTORY_KEY, JSON.stringify([record, ...previous].slice(0, 20))) } catch { /* Storage is best effort. */ }
     const isWin = resultLabel(chess) === '1-0' || resultLabel(chess) === '0-1'
     const nextStats = { games: stats.games + 1, wins: stats.wins + (isWin ? 1 : 0), draws: stats.draws + (resultLabel(chess) === '1/2-1/2' ? 1 : 0) }
