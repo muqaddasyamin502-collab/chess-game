@@ -5,9 +5,12 @@ import { capturedPieces, getGameStatus, resultLabel } from '../utils/chessUtils'
 
 const SETTINGS_KEY = 'checkmate-studio-settings'
 const HISTORY_KEY = 'checkmate-studio-history'
+const STATS_KEY = 'checkmate-studio-stats'
 const defaultSettings = { mode: 'pvp', difficulty: 'medium', minutes: 10, sound: true }
+const defaultStats = { games: 0, wins: 0, draws: 0 }
 
 function loadSettings() { try { return { ...defaultSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') } } catch { return defaultSettings } }
+function loadStats() { try { return { ...defaultStats, ...JSON.parse(localStorage.getItem(STATS_KEY) || '{}') } } catch { return defaultStats } }
 
 export function useChessGame() {
   const [settings, setSettingsState] = useState(loadSettings)
@@ -19,7 +22,9 @@ export function useChessGame() {
   const [clocks, setClocks] = useState({ w: settings.minutes * 60, b: settings.minutes * 60 })
   const [started, setStarted] = useState(false)
   const [gameId, setGameId] = useState(0)
+  const [stats, setStats] = useState(loadStats)
   const audioRef = useRef(null)
+  const recordedGameRef = useRef(false)
   const chess = useMemo(() => new Chess(fen), [fen])
   const status = getGameStatus(chess)
   const gameOver = chess.isGameOver() || clocks.w <= 0 || clocks.b <= 0
@@ -60,7 +65,7 @@ export function useChessGame() {
     else setSelected(null)
   }
 
-  const restart = useCallback(() => { setFen(new Chess().fen()); setHistory([]); setPast([]); setSelected(null); setPromotion(null); setClocks({ w: settings.minutes * 60, b: settings.minutes * 60 }); setStarted(false); setGameId((v) => v + 1) }, [settings.minutes])
+  const restart = useCallback(() => { setFen(new Chess().fen()); setHistory([]); setPast([]); setSelected(null); setPromotion(null); setClocks({ w: settings.minutes * 60, b: settings.minutes * 60 }); setStarted(false); recordedGameRef.current = false; setGameId((v) => v + 1) }, [settings.minutes])
   const undo = useCallback(() => { if (!past.length || gameOver) return; const previous = past[past.length - 1]; const restored = new Chess(previous); setFen(previous); setHistory(restored.history({ verbose: true })); setPast((items) => items.slice(0, -1)); setSelected(null); setPromotion(null) }, [past, gameOver])
   const setSettings = (patch) => { const next = { ...settings, ...patch }; setSettingsState(next); localStorage.setItem(SETTINGS_KEY, JSON.stringify(next)); if (patch.minutes && !started) setClocks({ w: patch.minutes * 60, b: patch.minutes * 60 }) }
 
@@ -77,10 +82,15 @@ export function useChessGame() {
   }, [isComputerTurn, fen, settings.difficulty, commit])
 
   useEffect(() => {
-    if (!gameOver || !started) return
+    if (!gameOver || !started || recordedGameRef.current) return
+    recordedGameRef.current = true
     const record = { date: new Date().toISOString(), result: resultLabel(chess), pgn: chess.pgn(), mode: settings.mode }
     try { const previous = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); localStorage.setItem(HISTORY_KEY, JSON.stringify([record, ...previous].slice(0, 20))) } catch { /* Storage is best effort. */ }
+    const isWin = resultLabel(chess) === '1-0' || resultLabel(chess) === '0-1'
+    const nextStats = { games: stats.games + 1, wins: stats.wins + (isWin ? 1 : 0), draws: stats.draws + (resultLabel(chess) === '1/2-1/2' ? 1 : 0) }
+    setStats(nextStats)
+    try { localStorage.setItem(STATS_KEY, JSON.stringify(nextStats)) } catch { /* Storage is best effort. */ }
   }, [gameOver, started]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  return { chess, fen, history, selected, legalMoves, promotion, clocks, settings, status, gameOver, captured, selectSquare, commit, restart, undo, setSettings, playSound }
+  return { chess, fen, history, selected, legalMoves, promotion, clocks, settings, status, gameOver, captured, stats, selectSquare, commit, restart, undo, setSettings, playSound }
 }

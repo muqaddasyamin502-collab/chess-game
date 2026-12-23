@@ -4,7 +4,7 @@ import ChessBoard from './components/ChessBoard'
 import GameTimer from './components/GameTimer'
 import MoveHistory from './components/MoveHistory'
 import PromotionModal from './components/PromotionModal'
-import { formatTime, resultLabel } from './utils/chessUtils'
+import { formatTime, pieceGlyphs, resultLabel } from './utils/chessUtils'
 import { useChessGame } from './hooks/useChessGame'
 
 export default function App() {
