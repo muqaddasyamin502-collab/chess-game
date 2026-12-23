@@ -42,3 +42,15 @@ export function resultLabel(chess) {
   if (chess.isCheckmate()) return chess.turn() === 'w' ? '0-1' : '1-0'
   return '1/2-1/2'
 }
+
+export function describeMove(move, nextChess) {
+  const player = move.color === 'w' ? 'White' : 'Black'
+  if (move.san?.includes('O-O-O')) return `${player} castles long — king safety secured.`
+  if (move.san?.includes('O-O')) return `${player} castles — a smart defensive setup.`
+  if (move.promotion) return `${player} promotes a pawn to a ${pieceNames[move.promotion]}.`
+  if (nextChess.isCheckmate()) return `${player} delivers checkmate with ${move.san}.`
+  if (nextChess.inCheck()) return `${player} plays ${move.san} — check! The king must respond.`
+  if (move.captured) return `${player} captures on ${move.to} with ${move.san}.`
+  if (move.san === '!!') return `${player} found a brilliant move.`
+  return `${player} plays ${move.san}.`
+}

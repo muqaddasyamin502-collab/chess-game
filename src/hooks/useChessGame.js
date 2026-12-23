@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import { chooseAiMove } from '../utils/ai'
-import { capturedPieces, getGameStatus, resultLabel } from '../utils/chessUtils'
+import { capturedPieces, describeMove, getGameStatus, resultLabel } from '../utils/chessUtils'
 
 const SETTINGS_KEY = 'checkmate-studio-settings'
 const HISTORY_KEY = 'checkmate-studio-history'
@@ -23,6 +23,9 @@ export function useChessGame() {
   const [started, setStarted] = useState(false)
   const [gameId, setGameId] = useState(0)
   const [stats, setStats] = useState(loadStats)
+  const [commentary, setCommentary] = useState('The board is ready. White has the first move.')
+  const [commentaryLog, setCommentaryLog] = useState([])
+  const [hintMove, setHintMove] = useState(null)
   const audioRef = useRef(null)
   const recordedGameRef = useRef(false)
   const chess = useMemo(() => new Chess(fen), [fen])
@@ -48,7 +51,10 @@ export function useChessGame() {
     const next = new Chess(fen)
     try {
       const result = next.move(move)
-      setPast((items) => [...items, fen]); setFen(next.fen()); setHistory(next.history({ verbose: true })); setSelected(null); setPromotion(null); setStarted(true)
+      const message = describeMove(result, next)
+      setPast((items) => [...items, fen]); setFen(next.fen()); setHistory(next.history({ verbose: true })); setSelected(null); setPromotion(null); setStarted(true); setHintMove(null)
+      setCommentary(message)
+      setCommentaryLog((items) => [{ id: `${Date.now()}-${result.san}`, message, color: result.color }, ...items].slice(0, 8))
       playSound(result.captured ? 'capture' : next.inCheck() ? 'check' : 'move')
     } catch { setSelected(null); setPromotion(null) }
   }, [fen, playSound])
@@ -65,9 +71,16 @@ export function useChessGame() {
     else setSelected(null)
   }
 
-  const restart = useCallback(() => { setFen(new Chess().fen()); setHistory([]); setPast([]); setSelected(null); setPromotion(null); setClocks({ w: settings.minutes * 60, b: settings.minutes * 60 }); setStarted(false); recordedGameRef.current = false; setGameId((v) => v + 1) }, [settings.minutes])
+  const restart = useCallback(() => { setFen(new Chess().fen()); setHistory([]); setPast([]); setSelected(null); setPromotion(null); setHintMove(null); setCommentary('The board is ready. White has the first move.'); setCommentaryLog([]); setClocks({ w: settings.minutes * 60, b: settings.minutes * 60 }); setStarted(false); recordedGameRef.current = false; setGameId((v) => v + 1) }, [settings.minutes])
   const undo = useCallback(() => { if (!past.length || gameOver) return; const previous = past[past.length - 1]; const restored = new Chess(previous); setFen(previous); setHistory(restored.history({ verbose: true })); setPast((items) => items.slice(0, -1)); setSelected(null); setPromotion(null) }, [past, gameOver])
   const setSettings = (patch) => { const next = { ...settings, ...patch }; setSettingsState(next); localStorage.setItem(SETTINGS_KEY, JSON.stringify(next)); if (patch.minutes && !started) setClocks({ w: patch.minutes * 60, b: patch.minutes * 60 }) }
+  const requestHint = useCallback(() => {
+    if (gameOver || isComputerTurn) return
+    const move = chooseAiMove(fen, 'hard')
+    if (!move) return
+    setHintMove({ from: move.from, to: move.to })
+    setCommentary(`Coach suggests ${move.san || `${move.from} → ${move.to}`} — look for the idea behind this move.`)
+  }, [fen, gameOver, isComputerTurn])
 
   useEffect(() => {
     if (!started || gameOver) return undefined
@@ -92,5 +105,5 @@ export function useChessGame() {
     try { localStorage.setItem(STATS_KEY, JSON.stringify(nextStats)) } catch { /* Storage is best effort. */ }
   }, [gameOver, started]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  return { chess, fen, history, selected, legalMoves, promotion, clocks, settings, status, gameOver, captured, stats, selectSquare, commit, restart, undo, setSettings, playSound }
+  return { chess, fen, history, selected, legalMoves, promotion, clocks, settings, status, gameOver, captured, stats, commentary, commentaryLog, hintMove, isComputerTurn, selectSquare, commit, restart, undo, setSettings, requestHint, playSound }
 }

@@ -7,8 +7,10 @@ A polished, responsive chess game built with React, Vite, Tailwind CSS, and Ches
 - Complete Chess.js move validation: castling, en passant, promotion, check, checkmate, stalemate, repetition, 50-move rule, and insufficient material.
 - Local Player vs Player and Player vs Computer modes.
 - Easy, Medium, and Hard legal-move AI with a minimax fallback engine.
-- Timers, move sounds, captured pieces, last-move highlighting, check highlighting, move history, PGN copy, undo, restart, and local settings.
+- Timers, move sounds, captured pieces, animated last-move highlighting, check highlighting, live move commentary, AI Coach hints, move history, PGN copy, undo, restart, match stats, and local settings.
 - Responsive dark UI with accessible button labels and board coordinates.
+
+The AI is fully client-side: Easy uses legal-move selection, while Medium and Hard use minimax search with material evaluation. The Coach button uses the stronger search to suggest a legal move without changing the game. This keeps the app fast, private, and deployable as a static site.
 
 ## Architecture
 
