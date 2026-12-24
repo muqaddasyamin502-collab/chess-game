@@ -155,6 +155,30 @@ button {
     margin: 0;
 }
 
+.creator-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 22px;
+    color: #7f8b88;
+    font-size: 9px;
+    letter-spacing: .16em;
+    font-weight: 700;
+}
+
+.creator-line strong {
+    color: #d1ad6c;
+    font-weight: 800;
+}
+
+.creator-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #c6a269;
+    box-shadow: 0 0 12px #c6a269;
+}
+
 .insight-card {
     position: relative;
     display: flex;

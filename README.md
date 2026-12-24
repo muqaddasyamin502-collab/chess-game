@@ -1,6 +1,6 @@
-# Checkmate Studio
+# Mate Mode
 
-A polished, responsive chess game built with React, Vite, Tailwind CSS, and Chess.js. It works as a static frontend, so it is ready for Vercel without a backend.
+A polished, responsive chess and strategy arcade built by Muqaddas Yamin with React, Vite, Tailwind CSS, and Chess.js. It works as a static frontend, so it is ready for Vercel without a backend.
 
 ## What is included
 
