@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import { chooseAiMove } from '../utils/ai'
 import { capturedPieces, describeMove, getGameStatus, resultLabel } from '../utils/chessUtils'
+import { grandmasterNotes } from '../utils/gameNotes'
 
 const SETTINGS_KEY = 'checkmate-studio-settings'
 const HISTORY_KEY = 'checkmate-studio-history'
@@ -34,6 +35,7 @@ export function useChessGame() {
   const audioRef = useRef(null)
   const recordedGameRef = useRef(false)
   const chess = useMemo(() => new Chess(fen), [fen])
+  const gameNote = useMemo(() => grandmasterNotes[gameId % grandmasterNotes.length], [gameId])
   const status = getGameStatus(chess)
   const gameOver = chess.isGameOver() || clocks.w <= 0 || clocks.b <= 0
   const captured = capturedPieces(history)
@@ -110,5 +112,5 @@ export function useChessGame() {
     try { localStorage.setItem(STATS_KEY, JSON.stringify(nextStats)) } catch { /* Storage is best effort. */ }
   }, [gameOver, started]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  return { chess, fen, history, selected, legalMoves, promotion, clocks, settings, status, gameOver, captured, stats, commentary, commentaryLog, hintMove, isComputerTurn, selectSquare, commit, restart, undo, setSettings, requestHint, playSound }
+  return { chess, fen, history, selected, legalMoves, promotion, clocks, settings, status, gameOver, captured, stats, commentary, commentaryLog, hintMove, gameNote, isComputerTurn, selectSquare, commit, restart, undo, setSettings, requestHint, playSound }
 }
