@@ -1,17 +1,19 @@
 import { useMemo, useState } from 'react'
-import { BrainCircuit, Copy, Lightbulb, MessageCircle, RotateCcw, Settings2, Sparkles, Trophy, Undo2, Volume2, VolumeX, X } from 'lucide-react'
+import { BrainCircuit, Copy, Gamepad2, Lightbulb, MessageCircle, RotateCcw, Settings2, Sparkles, Trophy, Undo2, Volume2, VolumeX, X } from 'lucide-react'
 import ChessBoard from './components/ChessBoard'
 import GameTimer from './components/GameTimer'
 import MoveHistory from './components/MoveHistory'
 import PromotionModal from './components/PromotionModal'
 import { pieceGlyphs, resultLabel } from './utils/chessUtils'
 import { useChessGame } from './hooks/useChessGame'
+import GameRoom from './components/GameRoom'
 
 const materialValue = { p: 1, n: 3, b: 3, r: 5, q: 9 }
 
 export default function App() {
   const game = useChessGame()
   const [showSettings, setShowSettings] = useState(false)
+  const [showGameRoom, setShowGameRoom] = useState(false)
   const [copied, setCopied] = useState(false)
   const pgn = useMemo(() => game.chess.pgn(), [game.fen])
   const copyPgn = async () => {
@@ -25,7 +27,7 @@ export default function App() {
   return <main className="app-shell">
     <header className="topbar">
       <div className="brand"><span className="brand-mark">♞</span><div><p className="brand-name">CHECKMATE <span>STUDIO</span></p><p className="brand-tagline">PLAY WITH PURPOSE</p></div></div>
-      <div className="top-actions"><div className="ai-badge"><BrainCircuit size={14} /> AI READY</div><div className="live-pill"><i /> LIVE BOARD</div><button className="icon-button" onClick={() => setShowSettings((v) => !v)} aria-label="Game settings"><Settings2 size={19} /></button></div>
+      <div className="top-actions"><button className="arcade-button" onClick={() => setShowGameRoom(true)}><Gamepad2 size={15} /> GAME ROOM</button><div className="ai-badge"><BrainCircuit size={14} /> AI READY</div><div className="live-pill"><i /> LIVE BOARD</div><button className="icon-button" onClick={() => setShowSettings((v) => !v)} aria-label="Game settings"><Settings2 size={19} /></button></div>
     </header>
     <section className="hero"><div><p className="eyebrow gold">THE ROYAL GAME</p><h1>Find your next<br /><em>great move.</em></h1><p className="hero-copy">A focused board for sharp minds. Read the position, trust your instincts, and play with purpose.</p></div><div className="hero-stats"><div><span>MODE</span><strong>{game.settings.mode === 'pvc' ? 'VS COMPUTER' : 'LOCAL DUEL'}</strong></div><div><span>TIME CONTROL</span><strong>{game.settings.minutes} MIN</strong></div><div><span>STATUS</span><strong className="status-inline"><i />{game.gameOver ? 'FINISHED' : game.isComputerTurn ? 'AI THINKING' : 'IN PLAY'}</strong></div></div></section>
     <section className="insight-card"><div className="insight-mark">✦</div><div className="insight-content"><div className="insight-meta"><span className="eyebrow gold">GRANDMASTER'S INSIGHT</span><span className="insight-cycle">NEW INSIGHT · EACH GAME</span></div><blockquote>“{game.gameNote.quote}”</blockquote><div className="insight-footer"><strong>— {game.gameNote.author}</strong><span>{game.gameNote.lesson}</span></div></div></section>
@@ -46,6 +48,7 @@ export default function App() {
     </aside></div>
     {showSettings && <div className="settings-drawer"><div className="drawer-heading"><div><p className="eyebrow gold">GAME SETUP</p><h2>Choose your match</h2></div><button className="close-button" onClick={() => setShowSettings(false)} aria-label="Close settings"><X size={22} /></button></div><label>Game mode<select value={game.settings.mode} onChange={(e) => { game.setSettings({ mode: e.target.value }); game.restart() }}><option value="pvp">Player vs Player</option><option value="pvc">Player vs Computer</option></select></label>{game.settings.mode === 'pvc' && <label>Computer difficulty<select value={game.settings.difficulty} onChange={(e) => game.setSettings({ difficulty: e.target.value })}><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>}<div className="player-setup-heading">PLAYER IDENTITIES</div><label>White player<input value={game.settings.whiteName} onChange={(e) => game.setSettings({ whiteName: e.target.value })} placeholder="Enter white player name" /></label><label>White player note<textarea value={game.settings.whiteNote} onChange={(e) => game.setSettings({ whiteNote: e.target.value })} maxLength="90" placeholder="A short mindset or strategy note" /></label><label>Black player<input value={game.settings.blackName} onChange={(e) => game.setSettings({ blackName: e.target.value })} placeholder="Enter black player name" /></label><label>Black player note<textarea value={game.settings.blackNote} onChange={(e) => game.setSettings({ blackNote: e.target.value })} maxLength="90" placeholder="A short mindset or strategy note" /></label><label>Time control<select value={game.settings.minutes} onChange={(e) => game.setSettings({ minutes: Number(e.target.value) })}><option value="3">3 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></label><button className="primary-button full-button" onClick={() => { game.restart(); setShowSettings(false) }}>Start fresh game</button></div>}
     {game.promotion && <PromotionModal color={game.chess.turn()} onChoose={choosePromotion} />}
+    {showGameRoom && <GameRoom onClose={() => setShowGameRoom(false)} />}
     <footer><span>© 2026 CHECKMATE STUDIO</span><span>CHESS.JS RULES ENGINE · AI COACH · SAVED LOCALLY</span></footer>
   </main>
 }

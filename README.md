@@ -9,6 +9,7 @@ A polished, responsive chess game built with React, Vite, Tailwind CSS, and Ches
 - Easy, Medium, and Hard legal-move AI with a minimax fallback engine.
 - Timers, move sounds, captured pieces, animated last-move highlighting, check highlighting, live move commentary, AI Coach hints, move history, PGN copy, undo, restart, match stats, saved player identities, and per-player notes.
 - Responsive dark UI with accessible button labels and board coordinates.
+- A dedicated Checkmate Arcade Game Room with Tic-Tac-Toe (AI/PvP) and Memory Match.
 
 The AI is fully client-side: Easy uses legal-move selection, while Medium and Hard use minimax search with material evaluation. The Coach button uses the stronger search to suggest a legal move without changing the game. This keeps the app fast, private, and deployable as a static site.
 

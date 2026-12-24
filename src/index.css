@@ -912,6 +912,277 @@ footer {
     padding-top: 60px;
 }
 
+.arcade-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid #6b542f;
+    border-radius: 999px;
+    background: #211d16;
+    color: #d5b16b;
+    padding: 8px 11px;
+    font-size: 9px;
+    letter-spacing: .1em;
+    font-weight: 800;
+}
+
+.arcade-button:hover {
+    background: #332817;
+    border-color: #c6a269;
+}
+
+.game-room-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    padding: 22px;
+    background: #05080bd9;
+    backdrop-filter: blur(10px);
+}
+
+.game-room {
+    width: min(940px, 100%);
+    max-height: min(760px, 94vh);
+    overflow: auto;
+    border: 1px solid #46514e;
+    border-radius: 12px;
+    background: #10181c;
+    box-shadow: 0 30px 100px #000c;
+    animation: room-enter .28s ease-out;
+}
+
+@keyframes room-enter {
+    from { opacity: 0; transform: translateY(15px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.game-room-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 25px;
+    border-bottom: 1px solid #293638;
+}
+
+.game-room-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.game-room-icon,
+.arcade-mark {
+    display: grid;
+    place-items: center;
+    color: #d5b16b;
+    background: #2b2418;
+    border: 1px solid #72552c;
+}
+
+.game-room-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+}
+
+.game-room-header h2 {
+    margin: 4px 0 0;
+    font: 400 25px Georgia, serif;
+}
+
+.game-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 17px 25px 0;
+}
+
+.game-tabs button {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 5px 9px;
+    text-align: left;
+    border: 1px solid #2d3a3c;
+    border-radius: 7px;
+    color: #9ca6a2;
+    background: #151f22;
+    padding: 12px 14px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.game-tabs button span {
+    grid-column: 2;
+    color: #74817e;
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.game-tabs button svg {
+    grid-row: span 2;
+    color: #9b7b45;
+}
+
+.game-tabs .active-game-tab {
+    color: #eee9dc;
+    border-color: #b58d4d;
+    background: linear-gradient(105deg, #2b2419, #192224);
+    box-shadow: 0 0 0 2px #c6a2691c;
+}
+
+.game-room-content {
+    display: grid;
+    grid-template-columns: minmax(350px, 1fr) 260px;
+    gap: 24px;
+    padding: 22px 25px 27px;
+}
+
+.mini-game {
+    border: 1px solid #2f3b3d;
+    border-radius: 9px;
+    background: #0e1518;
+    padding: 19px;
+}
+
+.mini-game-toolbar,
+.mini-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.mini-game-toolbar h3 {
+    margin: 5px 0 0;
+    font: 400 23px Georgia, serif;
+}
+
+.mini-game-toolbar select {
+    color: #d9d8d0;
+    background: #1c282b;
+    border: 1px solid #394747;
+    border-radius: 4px;
+    padding: 8px;
+    font-size: 11px;
+}
+
+.mini-status {
+    align-items: center;
+    color: #9da7a4;
+    font-size: 12px;
+    margin: 18px 0 13px;
+}
+
+.winner-chip {
+    color: #d5b16b;
+    background: #332817;
+    border: 1px solid #6b542f;
+    border-radius: 999px;
+    padding: 4px 8px;
+    font-size: 9px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.tic-board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-width: 390px;
+    margin: 0 auto;
+}
+
+.tic-board button {
+    aspect-ratio: 1;
+    border: 1px solid #344346;
+    border-radius: 7px;
+    background: #182326;
+    color: #e9e1ce;
+    font: 400 clamp(32px, 7vw, 55px) Georgia, serif;
+    transition: .18s ease;
+}
+
+.tic-board button:hover:not(:disabled) {
+    border-color: #c6a269;
+    background: #2a281e;
+}
+
+.tic-board .mark-x { color: #d5b16b; }
+.tic-board .mark-o { color: #86aaa0; }
+.tic-board .winning-cell { border-color: #d5b16b; background: #493719; box-shadow: 0 0 22px #c6a26933; }
+
+.mini-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 0;
+    background: transparent;
+    color: #9aa39f;
+    margin: 17px auto 0;
+    font-size: 11px;
+}
+
+.mini-reset:hover { color: #d5b16b; }
+
+.move-count { color: #86938f; font-size: 11px; }
+
+.memory-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    max-width: 390px;
+    margin: 0 auto;
+}
+
+.memory-card {
+    aspect-ratio: 1;
+    border: 1px solid #344346;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #1d2a2d, #172023);
+    color: #d5b16b;
+    font: 400 28px Georgia, serif;
+    transition: transform .18s ease, border-color .18s ease;
+}
+
+.memory-card:hover { border-color: #c6a269; transform: translateY(-2px); }
+.memory-card.revealed { background: #312a1e; border-color: #9a7640; }
+
+.arcade-aside {
+    align-self: stretch;
+    padding: 15px 4px;
+}
+
+.arcade-mark {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    margin-bottom: 22px;
+}
+
+.arcade-aside h3 {
+    margin: 12px 0;
+    color: #f1eade;
+    font: 400 28px/1.04 Georgia, serif;
+}
+
+.arcade-aside h3 em { color: #c6a269; }
+.arcade-aside p { color: #899592; line-height: 1.6; font-size: 12px; }
+
+.arcade-feature {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 0;
+    border-bottom: 1px solid #293638;
+    color: #a5afab;
+    font-size: 11px;
+}
+
+.arcade-feature svg { color: #c6a269; }
+
 @media (max-width: 1000px) {
     .app-shell {
         padding: 0 24px 24px;
@@ -1002,6 +1273,32 @@ footer {
     }
 
     .ai-badge {
+        display: none;
+    }
+
+    .arcade-button {
+        padding: 8px;
+        font-size: 0;
+    }
+
+    .game-room-backdrop {
+        padding: 10px;
+    }
+
+    .game-room-content {
+        display: block;
+        padding: 17px 15px 20px;
+    }
+
+    .game-room-header {
+        padding: 18px 15px;
+    }
+
+    .game-tabs {
+        padding: 14px 15px 0;
+    }
+
+    .arcade-aside {
         display: none;
     }
 
