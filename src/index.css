@@ -17,6 +17,23 @@ body {
     margin: 0;
     min-width: 320px;
     background: radial-gradient(circle at 10% 0%, #1b2830 0, #0d1117 35%, #080b0f 100%);
+    position: relative;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    inset: -20% -10%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(circle at 18% 18%, #c6a2690b 0 3%, transparent 22%), radial-gradient(circle at 85% 70%, #6fa79b0a 0 2%, transparent 24%);
+    animation: ambient-drift 18s ease-in-out infinite alternate;
+}
+
+@keyframes ambient-drift {
+    from { transform: translate3d(-1%, -1%, 0) scale(1); }
+    to { transform: translate3d(1%, 1%, 0) scale(1.04); }
 }
 
 button,
@@ -177,6 +194,65 @@ button {
     border-radius: 50%;
     background: #c6a269;
     box-shadow: 0 0 12px #c6a269;
+}
+
+.hero-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.hero-actions .primary-button {
+    padding: 12px 17px;
+}
+
+.hero-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid #344044;
+    border-radius: 4px;
+    color: #b8c0bb;
+    background: #151e21;
+    padding: 12px 14px;
+    font-size: 10px;
+    letter-spacing: .06em;
+    font-weight: 800;
+    text-transform: uppercase;
+    transition: .2s ease;
+}
+
+.hero-secondary:hover {
+    color: #e5d7ba;
+    border-color: #887047;
+    background: #202a2b;
+}
+
+.hero-proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 20px;
+    color: #65716f;
+    font-size: 8px;
+    letter-spacing: .13em;
+    font-weight: 800;
+}
+
+.hero-proof span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.hero-proof i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #71b78b;
+    box-shadow: 0 0 8px #71b78b;
 }
 
 .insight-card {
